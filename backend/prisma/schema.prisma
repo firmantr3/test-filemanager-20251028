@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  engineType = "client"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Folder {
+  id        String   @id @default(uuid())
+  name      String
+  parentId  String?
+  path      String   @unique // Full path for easy querying
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent   Folder?  @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children Folder[] @relation("FolderHierarchy")
+  files    File[]
+
+  @@index([parentId])
+  @@index([path])
+}
+
+model File {
+  id          String   @id @default(uuid())
+  name        String
+  folderId    String?  // Nullable - files can be in root
+  content     Bytes    // Store file content as binary
+  size        Int      // File size in bytes
+  mimeType    String   @default("application/octet-stream")
+  path        String   @unique // Full path including filename
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  folder Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+  @@index([folderId])
+  @@index([path])
+  @@index([name])
+}

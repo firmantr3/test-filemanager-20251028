@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pass}
+      POSTGRES_DB: ${POSTGRES_DB:-filemanager}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.10
+    ports:
+      - "${MEILISEARCH_PORT:-7700}:7700"
+    environment:
+      MEILI_MASTER_KEY: ${MEILISEARCH_KEY:-masterKey}
+    volumes:
+      - meili-data:/meili_data
+
+volumes:
+  postgres-data:
+  meili-data:

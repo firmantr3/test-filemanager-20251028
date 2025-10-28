@@ -1,0 +1,44 @@
+{
+  "name": "test-filemanager",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "sync-env": "bun scripts/sync-env.js",
+    "precheck": "bun scripts/precheck.js",
+    "dev": "bun run sync-env && bun run dev:services && bun run dev:all",
+    "dev:services": "docker compose up -d",
+    "dev:all": "concurrently -n \"BACKEND,FRONTEND\" -c \"cyan,magenta\" \"bun run dev:backend\" \"bun run dev:frontend\"",
+    "dev:backend": "cd backend && bun run dev",
+    "dev:frontend": "cd frontend && bun run dev",
+    "start": "bun run sync-env && bun run start:services && bun run start:all",
+    "start:services": "docker compose up -d",
+    "start:all": "concurrently -n \"BACKEND,FRONTEND\" -c \"cyan,magenta\" \"bun run start:backend\" \"bun run start:frontend\"",
+    "start:backend": "cd backend && bun run src/index.ts",
+    "start:frontend": "cd frontend && bun run preview",
+    "stop": "docker compose down",
+    "restart:services": "docker compose restart",
+    "logs:services": "docker compose logs -f",
+    "logs:postgres": "docker compose logs -f postgres",
+    "logs:meilisearch": "docker compose logs -f meilisearch",
+    "ps": "docker compose ps",
+    "build:frontend": "cd frontend && bun run build",
+    "db:migrate": "bun scripts/migrate.js",
+    "db:studio": "cd backend && bun run prisma studio",
+    "db:generate": "cd backend && bun run prisma generate",
+    "db:push": "cd backend && bun run prisma db push",
+    "db:reset": "cd backend && bun run prisma migrate reset --force",
+    "test:backend": "cd backend && bun test",
+    "test:frontend": "cd frontend && bun run test:unit",
+    "install:all": "bun install && cd backend && bun install && cd ../frontend && bun install",
+    "setup": "bun run precheck && bun run install:all && bun run sync-env && docker compose up -d && bun -e \"setTimeout(() => {}, 5000)\" && bun run db:migrate initial_setup",
+    "clean": "docker compose down -v && rm -rf node_modules frontend/node_modules backend/node_modules"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "bun-types": "latest"
+  }
+}
